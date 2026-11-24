@@ -30,6 +30,8 @@ import { ExerciceContextReducer2 } from "./exercices/Exercice-usecontext-useredu
 import { ExerciceUseCallback } from "./exercices/Exercice-Reactmemo-useCallback";
 import { ExerciceModales } from "./exercices/Exercice-createportal-dialogue";
 import { ExerciceErrorBoundary } from "./exercices/Exercice-errorBoundary";
+import { ExerciceComposantClasse } from "./exercices/Exercice-composant-classe";
+import { ExerciceConversionClassFunction } from "./exercices/Exercice-conversion-class-function";
 
 function App() {
   // return <Brouillon2 />;
@@ -97,6 +99,8 @@ function App() {
           <Route path="/use-callback" element={<ExerciceUseCallback />} />
           <Route path="/create-portal" element={<ExerciceModales />} />
           <Route path="/error-boundary" element={<ExerciceErrorBoundary />} />
+          <Route path="/composant-classe" element={<ExerciceComposantClasse />} />
+          <Route path="/conversion-class-function" element={<ExerciceConversionClassFunction /> } />
         </Routes>
       </main>
     </div>

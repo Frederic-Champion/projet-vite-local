@@ -84,6 +84,12 @@ export default function Accueil() {
       <Link className="text-blue-600 hover:underline" to="/error-boundary">
         Exercice Error Boundary
       </Link>
+      <Link className="text-blue-600 hover:underline" to="/composant-classe">
+        Exercice Composant Classe
+      </Link>
+      <Link className="text-blue-600 hover:underline" to="/conversion-class-function">
+        Exercice Conversion class : function
+      </Link>
     </nav>
   );
 }
