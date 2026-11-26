@@ -1447,3 +1447,73 @@ Fichiers : `exercices/Exercice-composant-classe.tsx` et `Exercice-conversion-cla
 3. **Next.js** : énoncé et version à vérifier dans la doc officielle au moment de l'installation.
 
 🆕 **Le chapitre Library + composants classes se termine avec le test d'Apheiro.** Tu peux créer une nouvelle conversation pour la suite : **test Apheiro, puis Next.js**.
+
+## Session 159 — Lecture du dépôt d'Apheiro (composant classe `App.js`) : méthode de lecture d'un dépôt inconnu, clone + lancement local, mission bug `localStorage` réparée, lecture de `checkTask`
+
+**Durée** : ~4h15 (mercredi 1h · jeudi un peu plus de 3h, 12h-15h35 avec repas + 18h10-19h). Énergie bonne les deux jours. Pas d'arrêt net.
+
+**🎹 Raccourci** : `Ctrl+Alt+↓` / `↑` (Add Cursor Below / Above) — pas encore utilisé, reconduit.
+
+---
+
+### Révision éclair (mercredi, 2 items) — jeudi : aucune (sa décision)
+
+- **Écrire — flèche qui renvoie un objet** 🟢 : `(v) => ({ … })` du premier coup (rechute de S158 non reproduite).
+- **Prédire — `className` / `classList.add` / `setAttribute("class")`** 🟢 3/3. Questions : `classList` = `DOMTokenList` (pas un tableau : `length`, `add` / `remove` / `toggle` / `contains`, pas de `map`) · `className` et non `class` en JS (mot réservé ; React a repris le nom du DOM, comme `htmlFor`).
+- **📏 Demande de Frédéric** : les prochaines révisions piochent dans des **notions anciennes, non retravaillées depuis longtemps**.
+
+### Mercredi — première lecture de `App.js`
+
+- `constructor` lu juste : `bind` en série, **un seul objet de state** (normal en classe), `componentDidMount` = effet de montage qui relit le `localStorage` 🟢.
+- `allTasks` lu comme « toutes les tâches » → ce sont des **compteurs** (les tâches vivent dans `lists`).
+- Pourquoi les `bind` : méthodes **transmises en props** vu seul, raison (`this` perdu à l'appel par l'enfant) donnée 🟢.
+- `this.categories` hors du state ↔ `useRef` (valeur) : non trouvé, donné 🟡.
+- **2ᵉ argument de `this.setState`** : neuf, 🟡 (voir jeudi).
+- **Blocage de fond, formulé par lui** : « je lis les mots mais je n'arrive pas à leur donner du contexte » → **méthode de lecture d'un dépôt** posée : README / démo / `package.json` → point d'entrée et arbre des composants → par composant : state, render, props, méthodes → **suivre une action** (écran → handler → méthode → state → rendu). Trouver le nom dans le code : texte visible + `Ctrl+Maj+F` · inspecteur / React DevTools · parcourir le state.
+
+### Jeudi — méthode appliquée
+
+- **Exemple complet du trajet « thème » donné en modèle**, puis vérifié par lui à l'inspecteur.
+- **Démo du README = la version JS pur** (pas de `div#root`, React DevTools inactif) → repère : vérifier qu'un écran et un code viennent du même projet. Vraie démo React trouvée via le `"homepage"` du `package.json`.
+- **Clone du dépôt** (dossier `etude-code-apheiro`, panneau Source Control) · légalité : lire / lancer / étudier un dépôt public = permis par les conditions de GitHub ; réutiliser le code dépend du fichier `LICENSE`.
+- **Lecture de `package.json`** 🟢 : `react-scripts` = Create React App (webpack caché, abandonné au profit d'autres outils — de mémoire) · scripts (`start` sans `run`, nom → commande) · stack déduite des dépendances (`@fullcalendar` → `taskCalendarFormat`, `uniqid`, `react-icons`, pas de TS).
+- **`npm ci` / `npm start` lus ensemble** : avertissements `deprecated` = sous-dépendances · 75 vulnérabilités → pas d'`audit fix` (tâche à planifier en entreprise) · `localhost:3000` + chemin du `homepage`.
+- **Trajet du thème relié au code seul** 🟢 : 8 `id` `night-*` / `day-*`, classe de `div.App` qui change, `theme` dans l'onglet Components, lignes 136 / 491 / 473 / 72 retrouvées. Précisions : ligne 491 = méthode **transmise**, pas appelée · le state change, le `render` suit. `localStorage.cle` (lecture par propriété) fonctionne, `getItem` reste la forme pro.
+
+### Mission « bug » (scénario patron) — 🟢 réparée, 4/4 tests
+
+- Données client avec une liste sans `tasks` → plantage reproduit (`setItem` dans la console).
+- **Lecture de l'erreur + pile de bas en haut** 🟢 seul : `componentDidMount` → fonction en 2ᵉ argument → `changeAllTasksInfo` → ligne 151.
+- **Quel `forEach` plante** 🟡 : bloqué jusqu'au tableau tour par tour avec les données → `list.tasks` = `undefined` pour « Courses », trouvé.
+- Réparation proposée `list?.tasks` → `?.` mal placé (protège ce qui existe) + pansement (lu ailleurs) → **valider à l'entrée**. Proposition « réinitialiser le storage » → perte des données saines ; `try` / `catch` ne rattrape pas un JSON valide.
+- **Exercice `readList()`** : `JSON.parse` sur la chaîne de `getItem` (point 1 corrigé seul 🟢) · `lists.tasks` vs `list.tasks` (étage du tableau / étage de la liste) 🟡 · `throw` qui abandonne tout au lieu de réparer → **`map` + `{ ...list, tasks: … }` donné** (rattaché au `{ ...t, fait: !t.fait }` de sa Todo List) · lire et renvoyer, `setState` dans `componentDidMount`. Pas de `bind` pour `this.readList()` (donné).
+
+### Mission « compréhension » : cocher une tâche (`checkTask`)
+
+- Deux `forEach` (listes → tâches) 🟢 · **`parentNode`** jamais vu (erreur de ma part) → compris immédiatement, lu sur sa capture ; défaut (casse si le DOM change), forme pro `onChange={() => checkTask(task.id)}`.
+- `find` + `includes` + `find` lu de l'intérieur 🟡 ; `some` donné comme forme directe · `tasksCompleted` = clé de la liste 🟢 (après correction).
+- **2ᵉ argument de `setState` — 3ᵉ explication → cours** : image de la commande au labo, trois exemples (compteur, sauvegarde, focus), équivalents hooks (variable locale / valeur reçue, ou `useEffect` sur la valeur). « Plus clair, compréhensible. » 🟡
+- **Revue de code amorcée** : state dérivé stocké (compteurs, `categories`, `taskCalendarFormat`) · mutation malgré le spread (`structuredClone` fonctionne, forme pro = copier seulement le chemin qui change, utile à `memo`) · `setState` fusionne au premier niveau (`show`, expliqué seul).
+
+---
+
+**Niveaux** : `classList` / `className` 🟢 · méthode de lecture d'un dépôt 🟢 compris / 🟡 appliquée avec guidage · trouver un nom à partir de l'écran (inspecteur, React DevTools) 🟢 · lecture d'un `package.json` 🟢 · lecture d'une pile d'erreur 🟢 · suivre une donnée dans des structures imbriquées 🟡 (le tableau tour par tour débloque) · `?.` placé sur la valeur qui peut manquer 🟡 · valider à l'entrée + réparer par `map` 🟡 (assemblage donné) · `this.setState(maj, callback)` 🟡 · `parentNode` 🟢 · `find` / `some` / `includes` sur tableau 🟡 · `bind` : appel par `this.` vs méthode transmise 🟢 compris.
+
+**🆕 Notions ouvertes** : méthode de lecture d'un dépôt inconnu · diagnostic d'un bug dans le code d'un autre · `setState` à deux arguments · `parentNode` · Create React App (`react-scripts`) · revue de code.
+
+**⚠️ Mes erreurs**
+1. **Trajet complet demandé mercredi sans en avoir montré un.** Correctif : un exemple entièrement déroulé d'abord, puis un exercice de même taille.
+2. **`id` `day-p` donné en exemple sans vérification**, contredit par son inspection ; puis `main.bundle.js` présenté comme preuve de JS pur alors que la version React utilise aussi webpack. Correctif : n'illustrer qu'avec une valeur vue à l'écran ou dans le code.
+3. **`parentNode` mis dans une question sans l'avoir enseigné** (§9).
+4. Consigne « écris le trajet en une phrase » floue → la **phrase à trous** a marché.
+
+**🔄 Cycle de reprise** : lecture des composants classes → **test Apheiro presque clos**, revue de code demain pour le fermer · `setState(maj, callback)` → recroiser · structures imbriquées → recroiser.
+
+**🔄 Rotation** : **entrent** — `this.setState(maj, callback)` vs `setX` + `useEffect` (priorité haute) · suivre une valeur dans un tableau d'objets imbriqués (quel étage porte la clé) · `?.` sur la valeur qui peut manquer · `parentNode` · `find` + `some` · copie du chemin qui change vs `structuredClone` · lire une pile d'erreur de bas en haut · `classList` = `DOMTokenList`. **Sortent** — flèche `=> ({ })` (juste à froid) · `className` / `classList.add` / `setAttribute` (juste, basse priorité). **Consigne** : tirer en priorité des notions anciennes non retravaillées depuis longtemps.
+
+**🗂️ Documents à mettre à jour** : `Projets_realises_Frederic` (atelier de lecture du dépôt d'Apheiro : clone local, réparation `readList`) · `dettes-apprentissage.md` (composants classes : lecture acquise avec guidage).
+
+**⏭️ Prochaine étape**
+1. **Revue de code de `App.js` pour le patron** : liste des fragilités (state dérivé stocké, mutations, `parentNode`, répétitions) et propositions. Clôt le test Apheiro.
+2. Créneau court **event loop**.
+3. **Next.js** : version à vérifier dans la doc officielle à l'installation.
