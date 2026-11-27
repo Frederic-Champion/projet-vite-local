@@ -1517,3 +1517,61 @@ Fichiers : `exercices/Exercice-composant-classe.tsx` et `Exercice-conversion-cla
 1. **Revue de code de `App.js` pour le patron** : liste des fragilités (state dérivé stocké, mutations, `parentNode`, répétitions) et propositions. Clôt le test Apheiro.
 2. Créneau court **event loop**.
 3. **Next.js** : version à vérifier dans la doc officielle à l'installation.
+
+## Session 160 — Revue de code de `App.js` (Apheiro) + lecture d'un composant enfant (`TaskView`) · fin du chapitre Library + composants classes
+
+**Durée** : 2h (vendredi, 13h-15h). Énergie bonne. Pas d'arrêt net.
+
+**🎹 Raccourci** : `Ctrl+Alt+↓` / `↑` — pas encore eu l'occasion, **gardé à sa demande**.
+
+---
+
+### Révision éclair (2 items, notions anciennes)
+
+- **Prédire — `var` / `let` dans une boucle + `setTimeout`** 🟢 : valeurs justes (`3 3 3` / `0 1 2`). `console.log("fin")` omis (lu trop vite, reconnu) : il s'affiche en premier. Raison redonnée en une ligne (file d'attente, un seul `i` pour `var`, un `j` par tour pour `let`).
+- **Écrire — `Object.entries`** 🟢 / 🟡 : fonctionne (ternaire « rupture » juste), mais **paires lues par `[0]` / `[1]`** au lieu de la déstructuration `for (const [marque, quantite] of …)` (notion visée, connue). Découvert : `console.log` avec plusieurs arguments ajoute un espace entre chacun.
+
+### Revue de code de `App.js` — scénario patron
+
+- **Question de fond** : qu'est-ce qu'une revue de code ? → revue de PR (quotidien) vs **audit d'un code existant** (garder ou réécrire). Format retenu : **où · problème · risque concret · proposition**, classé par gravité, + verdict.
+- **Catégorie 1 — state dérivé** 🟢 après guidage : `listSelectedName` trouvé seul ; `allTasks`, `categories`, `taskCalendarFormat` trouvés après avoir relié chaque clé à la méthode qui l'écrit. Risque formulé seul (« infos discordantes, une seule source, le reste calculé »). **Bug réel constaté** : renommer la liste affichée laisse l'ancien titre.
+- **Repère de lecture posé** : en JS non typé, **le sens d'une clé se lit là où on l'écrit** (`Ctrl+F` sur `cle:`), pas là où on la déclare (`taskSelected` = un `id`).
+- **Catégorie 5 — modèle d'état** 🟢 (son idée) : `show` à quatre booléens → une seule valeur (`popup: null | "listForm" | …`).
+- **Catégorie 2 — immutabilité** 🟢 : mutations repérées seul ; précisé : le `setState` existe, c'est la modification **avant** qui touche l'ancien state ; risque = fragilité (`PureComponent` / `memo` / migration en hooks). `splice` sur la copie du tableau = acceptable. `PureComponent` nommé (équivalent de `memo` en classe).
+- **Catégorie 3 — accès au DOM** 🟢 : `innerText` du `<h2>` et `parentNode` trouvés seul ; ajouté : comparaison de `className` dans `selectList` (→ `stopPropagation` / `target === currentTarget`).
+- **Catégorie 4 — répétitions** 🟢 : `localStorage.setItem` ×9 (→ méthode, puis forme pro centralisée : `componentDidUpdate` / `useEffect` sur `lists`) · deux blocs identiques de `tasksCategoryOrder` (→ préparer les tâches à classer, une seule boucle) · `this.categories` qui devrait être une `const` locale · vérification du nom dans `addList` / `editList` (→ `nomExiste()` avec `some`). Bug probable signalé : `editList` compare le nom à la liste elle-même (non vérifié).
+- **Verdict de Frédéric** : « code sain, des retouches, pas besoin de tout recommencer ». Nuance donnée : la décision dépend de l'avenir de l'app (court terme : corriger les bugs réels ; si l'app évolue : refonte progressive Vite + hooks). **Rapport complet assemblé** à partir de ses constats.
+
+### Lecture d'un composant enfant (`TaskView`) — trajet de `checkTask` bouclé
+
+- Trouvé par `Ctrl+Maj+F` sur `checkTask` 🟢.
+- `const { … } = this.props` lu comme du Context → **simple déstructuration des props** (= paramètre déstructuré d'un composant fonction) · `App` → `Preview` → `TaskView` = prop drilling 🟢 compris.
+- `id={task.id}` sur la `div` deux étages au-dessus de l'`<input>` 🟢 · `onChange={checkTask}` : **React appelle la fonction avec l'événement `e`** (il avait dit « pas d'argument ») → `this` perdu sans le `bind` 🟢 après reformulation.
+- **`defaultChecked`** : non connu → case **non contrôlée** (lue à la naissance seulement), risque écran ≠ données, forme pro `checked` + `onChange` 🟡.
+- **`AnimatePresence`** (lecture) : garde un élément sortant le temps de son animation `exit` ; bibliothèque renommée **Motion** (`motion/react`, source vérifiée), toujours la référence. À reconnaître, rien à apprendre.
+- **Repère** : import sans `./` = bibliothèque · avec `./` = fichier du projet 🟢.
+
+---
+
+**Niveaux** : déstructuration dans un `for...of` 🟡 (sue, non déclenchée) · revue de code par catégories 🟢 compris / 🟡 guidée · state dérivé repéré dans le code d'un autre 🟢 · immutabilité (copie de surface vs objets partagés) 🟢 · modèle d'état en union 🟢 · `componentDidUpdate` pour centraliser un effet 🟡 · déstructuration de `this.props` 🟢 · React passe `e` au handler 🟢 · `defaultChecked` / case non contrôlée 🟡 (neuf) · `AnimatePresence` 🟢 (reconnaissance) · `PureComponent` (de nom).
+
+**🆕 Notions ouvertes ce jour** : revue de code (format, catégories, verdict) · `defaultChecked` · `AnimatePresence` / Motion (lecture) · `PureComponent` (de nom).
+
+**⚠️ Mes erreurs**
+1. **Consigne limitée aux lignes 40 à 66 alors que la réponse était ailleurs** (méthodes qui écrivent les clés), puis question mélangeant deux endroits du fichier → « je ne vois pas de quoi tu parles ». Ce qui a débloqué : le state et les méthodes **côte à côte dans un tableau**. **Correctif** : en lecture de code, poser les deux endroits ensemble avant de questionner.
+
+**💬 Ressenti de Frédéric** : lecture de l'ancien React acquise mais « fébrile » · impression que les hooks avancés commencent à fuir (`memo`, Context, `useContext`, `useReducer`). Réponse : Next.js réactivera composants, props, `useState`, formulaires ; **Context, `useReducer`, mémoïsation y seront rares → à maintenir par la rotation**.
+
+**🔄 Cycle de reprise** : **test Apheiro fermé** (condition posée en S153 remplie : lire, lancer, déboguer, juger un composant classe) · composants classes → entretien par une lecture ponctuelle en révision.
+
+**🔄 Rotation** : **montent en priorité haute** — `memo` / `useMemo` / `useCallback` · Context + `useContext` + hook d'accès · `useReducer` (circuit complet) · à écrire, pas à discuter. **Entrent** — déstructuration dans un `for...of` (`[cle, valeur]`) · `defaultChecked` / `checked` (non contrôlé / contrôlé) · le sens d'une clé se lit là où on l'écrit · lecture ponctuelle d'un composant classe (basse priorité). **Consigne maintenue** : tirer aussi dans les notions anciennes.
+
+**🗂️ Documents à mettre à jour** : `Projets_realises_Frederic` (atelier Apheiro : clone local, réparation `readList`, revue de code complète) · `dettes-apprentissage.md` (composants classes : lecture acquise ; Library terminée).
+
+**⏭️ Prochaine étape**
+1. **Créneau court event loop** (toujours en attente).
+2. **Next.js** : version et procédure d'installation à vérifier dans la doc officielle.
+3. Révisions éclair centrées sur les hooks avancés (`memo`, Context, `useReducer`).
+4. Frédéric dira en ouverture s'il a relu seul son ancien code.
+
+🆕 **Le chapitre Library + composants classes est terminé.** Tu peux créer une nouvelle conversation pour la suite : **event loop, puis Next.js**.
