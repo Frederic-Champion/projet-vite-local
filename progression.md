@@ -1575,3 +1575,57 @@ Fichiers : `exercices/Exercice-composant-classe.tsx` et `Exercice-conversion-cla
 4. Frédéric dira en ouverture s'il a relu seul son ancien code.
 
 🆕 **Le chapitre Library + composants classes est terminé.** Tu peux créer une nouvelle conversation pour la suite : **event loop, puis Next.js**.
+
+## Session 160 bis — Relecture solo des exercices (`projet-vite-local`)
+
+**Durée** : 1h15 (vendredi soir, en solo). Relecture de haut en bas, arrêt à `exercice-use-reducer.tsx`. 7 questions notées pour la séance suivante.
+**Ressenti** : « ça a fait du bien » : réinjecte de la mémoire sur ce qui commence à s'effacer, et fait ressortir ce qui est devenu confus avec le temps.
+
+## Session 161 — Questions de la relecture + 4 révisions (ErrorBoundary, portail, `contains`, `useLocation`) + fin de la relecture
+
+**Durée** : ~2h20 (samedi, 13h15-17h35 avec pauses) : 1h35 de révisions ensemble, puis relecture solo. Pas d'arrêt net. Un recadrage sur mes explications (« change ta façon d'expliquer, sois plus concis »).
+
+**🎹 Raccourci** : `Ctrl+Alt+↓` / `↑` — pas encore utilisé, reconduit.
+
+---
+
+### Questions de la relecture (7)
+
+- **Rappel suffisant** : `Pick` / `Omit` / `Partial` · `<T>` déclare un nom de type rempli à l'appel · `Math.ceil` (arrondi vers +∞) · `Outlet` / `useParams`.
+- **`as Node`** : « comment ça attend un `Node` ? » → famille `EventTarget` > `Node` > `Element`, image Personne > Client. Compris.
+- **Les trois fallback** : tableau `fallback` (JSX fixe) / `fallbackRender` (fonction sur place, reçoit `error` + `resetErrorBoundary`) / `FallbackComponent` (réutilisé).
+- **`fallbackRender={({ error, resetErrorBoundary }) => …}`** : demande de « beaucoup plus de détail » → forme longue (fonction nommée qui reçoit un objet), compression pas à pas, rôle de chaque paire d'accolades, déroulé dans le temps. Compris. On ne déstructure que ce qu'on utilise ; `resetErrorBoundary` n'est pas lié à un bouton.
+- **`resetKeys` / `onReset` / `onError`** : 1ʳᵉ explication non comprise (voir erreurs) → reprise sur son exercice + tableau des moments (plantage → `onError` · avant chaque nouvel essai → `onReset`).
+
+### Révisions (4 exercices à écrire)
+
+- **ErrorBoundary** 🟢 : `fallbackRender` + `resetErrorBoundary`, narrowing `error instanceof Error` placé seul. Tests 1-3 passés. Bonus : `onReset={() => setPrix(0)}` écrit au lieu de `resetKeys` (valide, mais pas le bonus) → **`resetKeys={[prix]}`** après un indice 🟢. Reformulation juste, nuance donnée : `onReset` s'exécute avant **chaque** reset (bouton ou `resetKeys`), pas au plantage.
+- **`createPortal`** 🟢 : notification `fixed` sortie d'une boîte `transform` + `overflow-hidden` vers `document.body`, tests passés. L'arbre React est inchangé (state dans le composant d'origine).
+- **`contains` + `as Node`** 🟢 code (early return, `?.` sur la ref légitime) · erreur TS lue sans `as Node`. 🟡 Reformulation qui mélangeait type et position → distingué : `as Node` = la famille (TS, à l'écriture) · `contains` = l'emplacement (à l'exécution).
+- **`useLocation`** 🟢 après corrections : `{location.state}` affichait l'objet entier → plantage, **aucun signal TS (`state` typé `any`)** → `state["monture"]` (`.monture` plus courant, clé connue) · `pathname &&` inutile (toujours une chaîne non vide). **Observé** : `state` survit au F5, perdu dans un nouvel onglet → critère « l'URL ouverte demain a-t-elle un sens ? ».
+
+### Relecture solo — dossier `projet-vite-local` terminé
+
+Questions au fil de la lecture :
+- **`useRef(0)` : quel intérêt face à un state ?** → tableau variable locale / state / ref (survit · relance un rendu · à jour tout de suite) · critère « est-ce que je l'écris dans mon JSX ? » · cas type : identifiant d'un `setInterval` arrêté depuis un autre handler. 🟢 compris.
+- **`useRef(false)`** : `useRef` accepte toute valeur de départ, `null` n'est qu'un choix pour le DOM · drapeau « formulaire modifié ». 🟢
+- **`confirm()` + `!`** : fonction native (OK → `true` / Annuler → `false`) + négation. `<dialog>` en vraie application.
+
+---
+
+**Niveaux** : `fallback` / `fallbackRender` / `FallbackComponent` 🟢 compris · `fallbackRender` (écriture) 🟢 · `resetKeys` 🟢 (un indice) · `onReset` 🟢 écrit / 🟡 moment d'exécution · `onError` 🟡 (expliqué) · `createPortal` 🟢 · `contains` 🟢 · `as Node` (famille de types) 🟡 · `useLocation` : `pathname` 🟢 / `state` (objet, `any`) 🟡 · `state` vs URL 🟢 (observé) · `useRef` valeur vs state 🟢 compris · `confirm()` 🟢.
+
+**⚠️ Mes erreurs**
+1. **Explication des trois props (`resetKeys` / `onReset` / `onError`) longue et abstraite** → « pas compris, change ta façon d'expliquer, sois plus concis ». Ce qui a marché : partir de son exercice (« clique sur Corriger : rien ne change ») + un tableau de deux lignes. **Correctif** : sur une notion de rappel, observation sur son code d'abord, réponse courte.
+2. **Test 4 du portail irréalisable** (React DevTools n'affiche pas les balises HTML).
+3. **Consigne `useLocation` floue** (lien vers la page où il était déjà, sans dire que c'était voulu) → reformulée.
+4. **`confirm()` utilisé dans un exemple sans l'avoir présenté** (§9).
+
+**🔄 Cycle de reprise** : ErrorBoundary (props de reset) · portail · `contains` · `useLocation` → rejoués ce jour. Relecture complète de `projet-vite-local` faite.
+
+**🔄 Rotation** : **entrent** — `onError` (plantage) / `onReset` (avant chaque essai) / `resetKeys` (essai automatique) · `as Node` (type) vs `contains` (position) · `location.state` = l'objet transporté, typé `any` · `useRef` valeur : critère JSX. **Descendent** — `createPortal` · `state` vs URL (observé). **Restent en priorité haute** — `memo` / `useMemo` / `useCallback` · Context + hook d'accès · `useReducer` (à écrire). **Consigne maintenue** : tirer aussi dans les notions anciennes.
+
+**⏭️ Prochaine étape — dimanche (~2h)**
+1. **Créneau event loop.**
+2. Clôtures avant Next.js (à lister ensemble en ouverture).
+3. **Next.js la semaine prochaine** : version et procédure d'installation à vérifier dans la doc officielle.

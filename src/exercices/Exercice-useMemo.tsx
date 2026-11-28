@@ -136,6 +136,7 @@ function TroisiemeExercice() {
   const [afficherId, setAfficherId] = useState(false);
 
   const verresAffiches = useMemo(() => {
+     console.log("exercice3");
     const V = VERRES.filter((v) => v.nom.toLowerCase().includes(recherche.toLowerCase()));
     return [...V.sort((a, b) => (ordre === "croissant" ? a.prix - b.prix : b.prix - a.prix))];
   }, [ordre, recherche]);
