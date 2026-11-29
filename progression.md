@@ -1629,3 +1629,66 @@ Questions au fil de la lecture :
 1. **Créneau event loop.**
 2. Clôtures avant Next.js (à lister ensemble en ouverture).
 3. **Next.js la semaine prochaine** : version et procédure d'installation à vérifier dans la doc officielle.
+
+## Session 162 — Révision Context / closure + event loop + point sur les dettes + récursion + `while` / `do...while`
+
+**Durée** : ~2h15 (dimanche, 9h40-12h15). Énergie bonne. Pas d'arrêt net ; deux blocages levés en changeant d'angle (récursion, `do...while`).
+
+**🎹 Raccourci** : `Ctrl+Alt+↓` / `↑` — pas encore eu l'occasion, reconduit (« ça viendra »).
+
+**Vérifié en ouverture** : `dist` est bien dans le `.gitignore` d'`odin-library` ✅.
+
+---
+
+### Révision éclair (2 items, indépendants)
+
+- **Écrire — hook d'accès à un Context** 🟢 : `useContext` + garde + `throw` + `return`, juste. **Allé au-delà de la consigne** en écrivant le Provider → 🔴 **le Provider appelait `useMagasin()`** (lit le Context qu'il fournit → `null` → son propre `throw`). « Je me mélange les pinceaux » → **réponse demandée et donnée** : tableau canal / émetteur (fabrique + diffuse) / poste (lit), valeur du Provider tirée d'un `useState`, de props ou d'une constante.
+- **Prédire — closure (`creerCompteur`)** 🟢 : `1 2 1 3`. Raison à préciser : ce n'est pas le nom qui sépare `a` et `b`, chaque appel crée sa propre variable `total`.
+
+### Event loop — ouvert 🟢
+
+- Partie 1 : une seule main · pile d'appels · le navigateur attend à côté · file des tâches · la boucle ne prend la suite que quand la pile est vide. **Prédiction `1 4 3 2` juste** ; précision : un callback entre dans la file quand son minuteur finit, pas dans l'ordre d'écriture.
+- Partie 2 : file des microtâches (`.then`, suite après `await`) vidée entièrement avant chaque tâche · le code avant le premier `await` est synchrone · `Promise.resolve()` (expliqué à sa demande). Prédiction `1 2 3 4 5` juste (⚠️ mes numéros suivaient l'ordre de la réponse), puis **`fin prêt M2 T1 T2` juste sans indice**.
+- Retenu par lui : direct → microtâches → tâches. Précisions données : les microtâches repassent entre deux tâches · `setTimeout` ordonnés par fin de minuteur. Lien React : tout ce qui suit un `await` dans un handler arrive plus tard.
+
+### Point sur `dettes-apprentissage.md` (type A uniquement)
+
+Fait à sa demande. Après cette séance : **plus aucune dette 🔴**. 🟠 restants : regex (SaaS) · images responsives et SEO (Next.js) · container queries (**mardi**) · CSS d'impression. Le reste est du 🔵, surtout en lecture.
+
+### Récursion — ouverte 🟢
+
+- Cours : cas de base + appel récursif sur un problème plus petit · pile d'appels · `RangeError: Maximum call stack size exceeded` sans cas de base · valeur renvoyée qui remonte (`somme`).
+- 🔴 **Exercice factorielle : « très abstrait, je ne comprends pas ce que je fais »** → la factorielle (notion de maths non enseignée) s'empilait sur la récursion. **Ce qui a débloqué** : l'**observation** (« J'entre » / « Je ressors » dans la console, prédiction fausse), puis l'appel `a()` → `b()` qu'il connaît + déroulé décalé copie par copie (« chaque copie garde son `n` et attend celle du dessous »). « Cette fois j'ai compris. »
+- **Exercice en deux étapes écrit seul** 🟢 : ordre décroissant, puis croissant en déplaçant **une seule ligne**, raison juste.
+- Partie 2 en lecture : arborescence imbriquée (`afficher(rayon)`, cas de base implicite par le `forEach` d'un tableau vide, `repeat`) · top 3 des usages (arborescence + **composant React récursif**, objet / JSON imbriqué, arbre système / DOM). Liste imbriquée : la sous-liste va **dans** le `<li>`, compris.
+- **Demande de Frédéric : la récursion entre en rotation, à reprendre plus tard.**
+
+### `while` / `do...while` — soldé (« rien de compliqué »)
+
+- `for` (nombre de tours connu) vs `while` (tant que) · boucle infinie · `while (true)` + `break` (son souvenir de Python) · `do...while` = au moins un tour.
+- **Écrire `while`** 🟡 : résultat juste pour 230 €, mais `reste >= 0` (entre quand il reste 0 €) + `if` / `break` qui doublait la condition. Test « reste 0 » non joué (sa décision) ; correction donnée en une ligne.
+- **Prédire `do...while`** 🟢 (après réflexion) : `do` affiché une fois, `while` jamais.
+- **Écrire `do...while`** : consigne incomprise → reformulée (but en une phrase + deux gestes) · 🔴 **bloc `{ … }` placé après le `while`** (lu par JS comme un bloc isolé, exécuté une fois) → correction demandée et donnée.
+- 🟡 → 🟢 **« je croyais que `do` s'exécute une seule fois »** → « **au moins** une fois », tableau tour par tour. Puis « alors quelle différence avec `while` ? » → **même exemple écrit avec `while`** (premier tirage obligatoire avant la boucle, ligne répétée). Reformulation juste de sa part.
+
+---
+
+**Niveaux** : hook d'accès à un Context 🟢 · Provider fabrique / ne lit pas 🔴 → donné · closure 🟢 · event loop (ordre direct → microtâches → tâches) 🟢 un passage · `Promise.resolve()` 🟢 compris · récursion : mécanisme 🟢 (compris par l'observation) / écriture simple 🟢 / arborescence 🟡 (lecture) · composant récursif 🟡 (lecture) · `while` 🟢 · `do...while` 🟢 compris / syntaxe 🟡 (rien après le `while`).
+
+**🆕 Notions ouvertes ce jour** : event loop (tâches / microtâches) · `Promise.resolve()` · récursion · composant React récursif (lecture) · `while` / `do...while` · `repeat`.
+
+**✅ Dettes soldées** : **event loop** et **récursion** (les deux derniers 🔴 du registre, ouverts) · **`while` / `do...while`**.
+
+**⚠️ Mes erreurs**
+1. **Factorielle donnée comme exercice de récursion** : notion de maths jamais enseignée, empilée sur la nouveauté (§9).
+
+**🔄 Cycle de reprise** : event loop → N+2 ≈ S164 · récursion → plus tard (demande de Frédéric) · Provider / hook d'accès → recroiser.
+
+**🔄 Rotation** : **entrent** — event loop : prédire un ordre mêlant `setTimeout`, `.then` et `await` (priorité haute) · récursion (cas de base, ordre avant / après l'appel ; plus tard) · un Provider fabrique la valeur, il ne lit pas son propre Context · `do...while` : au moins un tour, rien après le `while`. **Restent en priorité haute** — `memo` / `useMemo` / `useCallback` · Context + hook d'accès · `useReducer` (à écrire). **Consigne maintenue** : tirer aussi dans les notions anciennes.
+
+**🗂️ Documents à mettre à jour (mardi)** : `dettes-apprentissage.md` (plus aucun 🔴 ; soldés depuis S141 : event loop, récursion, `while` / `do...while`, `reduce` accumulateur objet, dates via `date-fns`, classes, lecture des composants classes) · `Projets_realises_Frederic` (Todo List, Library, atelier Apheiro) · instructions du projet (§7 daté S141, règles S145 / S155 à remonter au §1, §4, §5, §11) · archivage de `progression.md` (S142 → S162).
+
+**⏭️ Prochaine étape — mardi**
+1. **Container queries** (dernier 🟠 CSS sans terrain prévu).
+2. **Archivage de `progression.md` + mise à jour des instructions, du registre des dettes et des projets réalisés** : méthode à voir ensemble en ouverture.
+3. Puis **Next.js** : version et procédure d'installation à vérifier dans la doc officielle.
