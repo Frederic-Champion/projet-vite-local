@@ -1692,3 +1692,37 @@ Fait à sa demande. Après cette séance : **plus aucune dette 🔴**. 🟠 rest
 1. **Container queries** (dernier 🟠 CSS sans terrain prévu).
 2. **Archivage de `progression.md` + mise à jour des instructions, du registre des dettes et des projets réalisés** : méthode à voir ensemble en ouverture.
 3. Puis **Next.js** : version et procédure d'installation à vérifier dans la doc officielle.
+
+## Session 163 — Révisions reducer / `memo` + container queries
+
+**Durée** : ~45 min (mardi, en plusieurs fois, chrono en pause entre les reprises). Énergie bonne. Pas d'arrêt net.
+
+**🎹 Raccourci** : `Ctrl+Alt+↓` / `↑` — pas encore eu l'occasion, reconduit.
+
+---
+
+### Révision éclair (2 items, indépendants)
+
+- **Écrire — reducer (`switch` + objet complet renvoyé)** 🟢 : juste du premier coup, `useReducer` branché avec l'état initial. Pas de `default` nécessaire (union couverte).
+- **Prédire — `memo` + `useCallback`** 🔴 → 🟢 par l'observation : prédit « les deux boutons se rendent, ils font partie de `Compteur` » (la règle « un composant se rend en entier » sue, **l'exception `memo` non déclenchée**). Tableau donné (référence gardée par `useCallback` → bloqué / flèche recréée → rendu). Console non vidée → faux constat (« les deux se rendent ») → prop `nom` sur chaque bouton + console vidée → **confirmé à l'écran** : seul le 2ᵉ se rend.
+
+### Container queries — ouvert 🟢
+
+- Cours (source vérifiée : doc Tailwind + dépôt du plugin, natif depuis v4.0) : media query = écran / container query = conteneur parent · CSS natif (`container-type: inline-size` + `@container (min-width: …)`) puis Tailwind (`@container` sur le parent, `@md:` sur l'enfant, mobile first, `@max-md:`) · `md:` pour la mise en page de la page, `@md:` pour un composant réutilisé.
+- **Exercice** : `CarteMonture` placée deux fois (large / étroite), largeur passée par la page (`className`, bonne idée). **Variante valable** : `@container` sur l'`<article>` lui-même, mise en page sur la `<div>` enfant. Erreur : `flex flex-col` **un étage trop haut** (sur l'`<article>`, pas sur l'élément qui dispose les enfants) → corrigé seul, fonctionne. Retouches signalées : `className: any` → `className?: string` · template literal → `cn()`. **Test 2 (`md:` sans `@`) : non confirmé.**
+
+---
+
+**Niveaux** : reducer 🟢 · `memo` (raison) 🔴 à froid → 🟢 observé · console vidée avant de lire 🟡 (rappel) · container queries 🟢 (un passage) · `flex-row` exige un parent `flex` (le bon étage) 🟡.
+
+**🆕 Notions ouvertes ce jour** : container queries (`@container`, `@md:`, `@max-md:`, `container-type`).
+
+**✅ Dettes soldées** : **container queries** (dernier 🟠 CSS sans terrain prévu).
+
+**🔄 Cycle de reprise** : container queries → N+2 · `memo` → recroiser en priorité · event loop → N+2 ≈ S164.
+
+**🔄 Rotation** : **entrent** — `@md:` (conteneur) vs `md:` (écran) · `flex-row` / `flex-col` sur l'élément qui dispose ses enfants. **Restent en priorité haute** — `memo` : l'exception à « un composant se rend en entier » (rechute) · event loop · Context (un Provider fabrique, ne lit pas).
+
+**⏭️ Prochaine étape**
+1. **Nouvelle conversation : archivage + mises à jour** (`dettes-apprentissage.md`, `Projets_realises_Frederic`, archive S142 → S163, nouveau `progression.md`, instructions du projet).
+2. Puis **Next.js** : version et procédure d'installation à vérifier dans la doc officielle.
