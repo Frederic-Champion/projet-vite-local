@@ -184,7 +184,7 @@ Aucun. *(`reduce` accumulateur objet, interdit depuis S68, a été levé en S149
 - **Il se sous-note** — recalibrer vers le haut quand la mesure dépasse l'auto-évaluation. **Symétrie** : un exercice réussi au prix d'un effort long est **fragile**.
 - **Fatigue de fond.** Vérifier l'énergie **avant** de charger, caler le lourd (Next.js) sur les créneaux frais.
 
-**Règles de travail** : à remonter dans les instructions du projet lors de la refonte S163 (§1, §6, §9). Après cette refonte, ne plus les chercher ailleurs.
+**Règles de travail** : remonter dans les instructions du projet lors de la refonte S163 (§1, §6, §9). 
 
 **🎹 Raccourci en cours** : `Ctrl+Alt+↓` / `↑` (Add Cursor Below / Above), couplé à `Fin` / `Début` et `Ctrl+←` / `→` — adopté en S155, pas réutilisé depuis faute d'occasion. Actés depuis S141 : `Alt+Maj+M` (Emmet : Remove Tag, S146). Abandonné : `Alt+Maj+→` / `←` (Expand / Shrink Selection, S155).
 
